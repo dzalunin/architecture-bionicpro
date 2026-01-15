@@ -1,5 +1,4 @@
-version: '3.8'
-
+name: bionicpro
 services:
   keycloak_db:
     image: postgres:14
@@ -8,7 +7,7 @@ services:
       POSTGRES_USER: keycloak_user
       POSTGRES_PASSWORD: keycloak_password
     volumes:
-      - ./postgres-keycloak-data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     ports:
       - "5433:5432"
   keycloak:
@@ -40,3 +39,5 @@ services:
       REACT_APP_KEYCLOAK_URL: http://localhost:8080
       REACT_APP_KEYCLOAK_REALM: reports-realm
       REACT_APP_KEYCLOAK_CLIENT_ID: reports-frontend
+volumes:
+  postgres_data:
