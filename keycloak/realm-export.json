@@ -24,6 +24,9 @@
         "email": "user1@example.com",
         "firstName": "User",
         "lastName": "One",
+        "attributes": {
+          "userid": ["u001"]
+        },         
         "credentials": [
           {
             "type": "password",
@@ -39,6 +42,9 @@
         "email": "user2@example.com",
         "firstName": "User",
         "lastName": "Two",
+        "attributes": {
+          "userid": ["u002"]
+        },         
         "credentials": [
           {
             "type": "password",
@@ -54,6 +60,9 @@
         "email": "admin1@example.com",
         "firstName": "Admin",
         "lastName": "One",
+        "attributes": {
+          "userid": ["a001"]
+        },         
         "credentials": [
           {
             "type": "password",
@@ -69,6 +78,9 @@
         "email": "prothetic1@example.com",
         "firstName": "Prothetic",
         "lastName": "One",
+        "attributes": {
+          "userid": ["c001"]
+        },        
         "credentials": [
           {
             "type": "password",
@@ -84,6 +96,9 @@
         "email": "prothetic2@example.com",
         "firstName": "Prothetic",
         "lastName": "Two",
+        "attributes": {
+          "userid": ["c002"]
+        },        
         "credentials": [
           {
             "type": "password",
@@ -99,6 +114,9 @@
         "email": "prothetic3@example.com",
         "firstName": "Prothetic",
         "lastName": "Three",
+        "attributes": {
+          "userid": ["c003"]
+        },        
         "credentials": [
           {
             "type": "password",
@@ -122,7 +140,24 @@
         "attributes": {
           "pkce.code.challenge.method": "S256",
           "pkce.required": "true"
-        }
+        },
+       "protocolMappers": [
+        {
+            "name": "userid",
+            "protocol": "openid-connect",
+            "protocolMapper": "oidc-usermodel-attribute-mapper",
+            "consentRequired": false,
+            "config": {
+              "user.attribute": "userid",
+              "claim.name": "userid",
+              "jsonType.label": "String",
+              "access.token.claim": "true",
+              "id.token.claim": "false",
+              "userinfo.token.claim": "true",
+              "multivalued": "false"
+            }
+          }
+        ]
       },
       {
         "clientId": "reports-api",
@@ -130,6 +165,6 @@
         "clientAuthenticatorType": "client-secret",
         "secret": "oNwoLQdvJAvRcL89SydqCWCe5ry1jMgq", 
         "bearerOnly": true
-      }
+       }
     ]
   }
