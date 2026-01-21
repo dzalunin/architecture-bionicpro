@@ -1,0 +1,55 @@
+---
+
+name: airflow_dev
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    env_file:
+      - ${ENV_FILE_PATH:-.env}
+    environment:
+      CLICKHOUSE_USER: "${OLAP_DB_USER:-airflow}"
+      CLICKHOUSE_PASSWORD: "${OLAP_DB_PASSWORD:-airflow}"
+      CLICKHOUSE_DB: "${CLICKHOUSE_DB:-bionicpro}"
+    ports:
+      - "9000:9000"
+      - "8123:8123"
+    volumes:
+      - type: volume
+        source: olap_data
+        target: /var/lib/clickhouse
+      - type: bind
+        source: ${ETL_PROJ_DIR:-.}/opt/olap/initdb
+        target: /docker-entrypoint-initdb.d/
+        read_only: true
+      - type: bind
+        source: ${ETL_PROJ_DIR:-.}/opt/olap/log
+        target: /var/log/clickhouse-server
+
+  crm-db:
+    image: postgres:16.9
+    volumes:    
+      - type: volume
+        source: crm_data
+        target: /var/lib/postgresql/data
+      - type: bind
+        source: ${ETL_PROJ_DIR:-.}/opt/crm/initdb
+        target: /docker-entrypoint-initdb.d/
+        read_only: true        
+    env_file:
+      - ${ENV_FILE_PATH:-.env}
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: "${CRM_DB_USER:-airflow}"
+      POSTGRES_PASSWORD: "${CRM_DB_PASSWORD:-airflow}"
+      POSTGRES_DB: "${CRM_DB_NAME:-crm}"
+    healthcheck:
+      test: ["CMD-SHELL", "sh -c 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}'"]
+      interval: 10s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  olap_data:
+  crm_data:
