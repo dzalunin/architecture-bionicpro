@@ -128,7 +128,7 @@ def bionicpro_reports():
     # ---------------------------------------------------------------
     @task
     def refresh_user_mart():
-        days_back = int(Variable.get("AGG_DAYS_BACK", default="2"))
+        days_back = int(Variable.get("AGG_DAYS_BACK", default="100"))
 
         ch = get_ch_client()
 

@@ -1,0 +1,7 @@
+clickhouse-driver>=0.2.7
+fastapi
+fastapi[standard]
+uvicorn
+structlog
+pydantic-settings
+pyjwt[crypto]

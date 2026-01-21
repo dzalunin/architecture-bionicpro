@@ -268,3 +268,115 @@ bionicpro.dm_user_daily_telemetry
 | last_update       | DateTime | Время пересчёта    |
 
 # Создайте бэкенд-часть приложения для API
+
+## Backend API
+
+Директория проекта: `./task2/backend/`
+
+### FastAPI
+
+Приложение инициализируется в `main.py`:
+
+* настраивается CORS
+* подключается основной роутер API
+* используется централизованная конфигурация через `pydantic-settings`
+
+### Аутентификация
+
+* JWT проверяется через JWKS Keycloak
+* Валидируются:
+
+  * подпись
+  * срок действия
+  * issuer
+  * наличие обязательных claim’ов (`sub`, `userid`)
+* В результате формируется модель `AuthenticatedUser`
+
+### Основной endpoint
+
+`GET /reports`
+
+* Проверяет роль пользователя (`PROTHETIC_ROLE`)
+* Выполняет запрос в `ClickHouse`
+* Возвращает агрегированный отчёт:
+
+```json
+{
+  "customer_id": "c001",
+  "full_name": "Alex Ivanov",
+  "country": "RU",
+  "details": [
+    {
+      "event_date": "2026-01-17",
+      "prosthesis_id": "p1",
+      "events": 6,
+      "error_events": 2,
+      "avg_response_ms": 153.3,
+      "p95_response_ms": 190.0,
+      "avg_battery_level": 87.5
+    }
+  ]
+}
+```
+
+
+# Реализуйте ограничение доступа к эндпоинту отчётности
+
+В keycloak добавлен бизнес атрибут `userid` (идентификатор пользователя).
+
+```json
+  {
+    "username": "prothetic3",
+    "enabled": true,
+    "email": "prothetic3@example.com",
+    "firstName": "Prothetic",
+    "lastName": "Three",
+    "attributes": {
+      "userid": ["c003"]
+    },        
+  }
+ ```
+
+ Для клиента `reports-frontend` добавлен `protocolMappers` для включения атрибута с идентификатором пользователя в состав токена.
+ ```json
+  "protocolMappers": [
+  {
+      "name": "userid",
+      "protocol": "openid-connect",
+      "protocolMapper": "oidc-usermodel-attribute-mapper",
+      "consentRequired": false,
+      "config": {
+        "user.attribute": "userid",
+        "claim.name": "userid",
+        "jsonType.label": "String",
+        "access.token.claim": "true",
+        "id.token.claim": "false",
+        "userinfo.token.claim": "true",
+        "multivalued": "false"
+      }
+    }
+  ]
+ ```
+
+На стороне бэкенда реализована проверка JWT токена:
+  * подпись
+  * срок действия
+  * наличие обязательных claim’ов (`sub`, `userid`)
+
+Также проекряется, что пользователь включен в роль `"prothetic_user"` 
+
+# Запуск всего стека
+
+В корне проекта создан файл `docker-compose.full.yml`. Он включает в себя сервис авторизации, etl, хранилище данных, backend и frontend.
+
+Запуск:
+```sh
+docker compose -f docker-compose.full.yml up -d
+```
+
+Ресурсы:
+
+* Keycloak: `http://localhost:8080`
+* Фронт: `http://localhost:3000`
+* Бэк под отчеты: `http://localhost:8000`
+* Airflow: `http://localhost:18080`
